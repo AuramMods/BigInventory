@@ -18,7 +18,7 @@ At GUI scales with room, the survival inventory shows up to six backpack rows an
 
 The Creative inventory tab also uses real backpack slots. Some modded menus with custom player slots show grouped entries instead.
 
-The white ring beside the hotbar fills as you use storage. Crouch to see the percentage used. The count on the other side follows your selected non-tool item across storage and the hotbar. Using up a stack or breaking a tool can refill its empty hotbar slot from storage.
+The white ring beside the hotbar fills as you use storage. Sneak to see how much capacity is free. The count on the other side follows your selected non-tool item across storage and the hotbar. Using up a stack or breaking a tool can refill its empty hotbar slot from storage.
 
 Server-side capacity defaults to 500. With the default footprint factor of 32, a cobblestone takes one unit, an empty bucket takes two, and a normally unstackable tool takes 32. If equipment changes put you over capacity, you keep your items and can withdraw them. Deposits resume when there is room. Movement slows by half and Mining Fatigue I applies while overloaded.
 

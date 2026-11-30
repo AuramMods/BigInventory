@@ -1,5 +1,6 @@
 {
   "biginventory.search": "Search",
+  "biginventory.hud.free_capacity": "%s Free",
   "biginventory.auto_sort.on": "Auto-sort on",
   "biginventory.auto_sort.off": "Auto-sort off",
   "biginventory.stack_count": "Stack count: %s",
@@ -46,7 +47,7 @@
   "biginventory.tip.inventory_book": "With Patchouli installed, craft the Big Inventory Book from a book, gray dye, and a chest. The recipe does call for the entire chest.",
   "biginventory.tip.mod_search": "Type @Biomes Black in backpack search to find things like Black Sand from Biomes O' Plenty.",
   "biginventory.tip.over_capacity": "If removing a Bag leaves you over capacity, your items stay put. Re-equip it or unload into a chest to get back to full speed.",
-  "biginventory.tip.red_ring": "Crouch to see the backpack's capacity percentage. A red ring means you're overloaded. Taking off another Bag will make this worse.",
+  "biginventory.tip.red_ring": "Crouch to see how much backpack capacity is free. A red ring means you're overloaded. Taking off another Bag will make this worse.",
   "biginventory.tip.spare_tools": "When auto-refill is enabled, a spare tool can take over an empty hotbar slot when the old one breaks.",
   "biginventory.tip.storage_sort": "Middle-click a backpack slot with an empty cursor to sort and combine matching stacks, including the rows you can't see.",
   "biginventory.tip.tool_weight": "With default settings, one spare pickaxe weighs as much as 32 cobblestone. Check how many 'just in case' pickaxes you packed.",

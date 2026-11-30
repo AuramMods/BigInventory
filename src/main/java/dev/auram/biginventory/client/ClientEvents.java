@@ -3,7 +3,9 @@ package dev.auram.biginventory.client;
 import dev.auram.biginventory.BigInventory;
 import dev.auram.biginventory.StorageNetwork.Hud;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -41,6 +43,8 @@ public final class ClientEvents {
     private static final ItemStack CHEST = new ItemStack(Items.CHEST);
     private static final int RING_RADIUS = 8;
     private static final List<RingPixel> RING_PIXELS = ringPixels();
+    private static final CapacityFade CAPACITY_FADE = new CapacityFade();
+    private static final float HUD_TEXT_SCALE = 0.75f;
     private static Screen sweepingScreen;
 
     @SubscribeEvent
@@ -60,12 +64,14 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        CAPACITY_FADE.reset();
         sweepingScreen = null;
         ClientStorage.reset();
     }
 
     @SubscribeEvent
     public static void playerChanged(ClientPlayerNetworkEvent.Clone event) {
+        CAPACITY_FADE.reset();
         sweepingScreen = null;
         ClientStorage.reset();
     }
@@ -150,7 +156,8 @@ public final class ClientEvents {
         Hud status = ClientStorage.hud();
         if (status == null || minecraft.player == null || minecraft.player.isSpectator()
                 || minecraft.options.hideGui) return;
-        int middle = event.getWindow().getGuiScaledWidth() / 2;
+        int screenWidth = event.getWindow().getGuiScaledWidth();
+        int middle = screenWidth / 2;
         int y = event.getWindow().getGuiScaledHeight() - 11;
         boolean offhand = !minecraft.player.getOffhandItem().isEmpty();
         boolean mainRight = minecraft.player.getMainArm() == HumanoidArm.RIGHT;
@@ -174,24 +181,37 @@ public final class ClientEvents {
         graphics.pose().scale(0.625f, 0.625f, 1);
         graphics.renderItem(CHEST, -8, -8);
         graphics.pose().popPose();
-        if (minecraft.player.isCrouching()) {
-            String percent = (long) (status.used() * 100.0 / denominator) + "%";
-            graphics.pose().pushPose();
-            graphics.pose().translate(x - RING_RADIUS - 3, y, 0);
-            graphics.pose().scale(0.75f, 0.75f, 1);
-            graphics.drawString(minecraft.font, percent, -minecraft.font.width(percent), -4, storageColor, true);
-            graphics.pose().popPose();
-        }
+        int opacity = (int) Math.round(255 * CAPACITY_FADE.update(minecraft.player.isShiftKeyDown(), Util.getMillis()));
+        // Minecraft's font treats alpha values below 4 as fully opaque.
+        if (opacity >= 4) drawFreeCapacity(graphics, minecraft.font, status, x, y, screenWidth, storageColor, opacity);
 
         ItemStack held = minecraft.player.getMainHandItem();
         if (!held.isEmpty() && !isTool(held) && status.slot() == minecraft.player.getInventory().selected
                 && status.heldCount() > 0) {
             graphics.pose().pushPose();
             graphics.pose().translate(middle + 97 + (offhand && !mainRight ? 28 : 0), y - 3, 0);
-            graphics.pose().scale(0.75f, 0.75f, 1);
+            graphics.pose().scale(HUD_TEXT_SCALE, HUD_TEXT_SCALE, 1);
             graphics.drawString(minecraft.font, "x" + ItemCount.format(status.heldCount()), 0, 0, 0xffffffff, true);
             graphics.pose().popPose();
         }
+    }
+
+    private static void drawFreeCapacity(GuiGraphics graphics, Font font, Hud status,
+                                         int ringX, int ringY, int screenWidth, int storageColor, int opacity) {
+        long free = Math.max(0, status.capacity() - status.used());
+        Component label = Component.translatable("biginventory.hud.free_capacity", ItemCount.format(free));
+        float width = font.width(label) * HUD_TEXT_SCALE;
+        float x = ringX - RING_RADIUS - 3 - width;
+        int y = ringY - 3;
+        if (x < 2) {
+            x = Math.max(2, Math.min(ringX - width / 2, screenWidth - width - 2));
+            y = ringY - RING_RADIUS - 8;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(HUD_TEXT_SCALE, HUD_TEXT_SCALE, 1);
+        graphics.drawString(font, label, 0, 0, (storageColor & 0x00ffffff) | (opacity << 24), true);
+        graphics.pose().popPose();
     }
 
     private static List<RingPixel> ringPixels() {

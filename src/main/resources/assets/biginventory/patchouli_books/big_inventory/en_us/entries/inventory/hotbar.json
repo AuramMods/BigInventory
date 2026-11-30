@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The chest icon beside your hotbar shows how much capacity you are using. The ring fills as storage fills. Crouch to see the percentage used."
+      "text": "The chest icon beside your hotbar shows how much capacity you are using. The ring fills as storage fills. Sneak to see how much capacity is free."
     },
     {
       "type": "patchouli:text",
