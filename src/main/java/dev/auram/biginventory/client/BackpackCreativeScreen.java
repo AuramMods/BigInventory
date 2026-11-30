@@ -1,6 +1,7 @@
 package dev.auram.biginventory.client;
 
 import dev.auram.biginventory.Backpack;
+import dev.auram.biginventory.BackpackViewport;
 import dev.auram.biginventory.ViewportNetwork.CreativeTrash;
 import dev.auram.biginventory.mixin.CreativeInventoryAccess;
 import dev.auram.biginventory.mixin.CreativeSlotAccess;
@@ -260,8 +261,8 @@ public final class BackpackCreativeScreen extends CreativeModeInventoryScreen {
         if (slot != null) {
             if (!(slot instanceof CreativeSlotAccess wrapper)) return;
             Slot target = wrapper.bigInventory$targetSlot();
-            index = target.index;
-            if (index < 0 || index >= view.menu.slots.size() || view.menu.getSlot(index) != target) return;
+            index = BackpackViewport.menuIndex(view.menu, target);
+            if (index < 0) return;
         }
         // Smooth Swapping skips Creative screens. Observe the native click through this tab's visible wrappers.
         var timing = click == ClickType.QUICK_MOVE && slot != null && slot.hasItem()

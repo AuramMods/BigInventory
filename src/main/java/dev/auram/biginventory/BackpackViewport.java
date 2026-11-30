@@ -90,6 +90,13 @@ public final class BackpackViewport {
         return ((SlotBinding) slot).bigInventory$binding() >= 0;
     }
 
+    public static int menuIndex(AbstractContainerMenu menu, Slot slot) {
+        int index = slot.index;
+        // Other screens and mods can reuse a Slot and overwrite its index when adding it to a menu.
+        if (index >= 0 && index < menu.slots.size() && menu.getSlot(index) == slot) return index;
+        return menu.slots.indexOf(slot);
+    }
+
     public static boolean acceptsLargeStacks(Slot slot) {
         return slot.getClass() == Slot.class && slot.container instanceof Inventory inventory
                 && Backpack.isStorageSlot(slot.getSlotIndex()) && !isInactive(slot)

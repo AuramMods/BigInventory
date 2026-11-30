@@ -4,6 +4,7 @@ import dev.auram.biginventory.client.ClientViewport;
 import dev.auram.biginventory.client.ClientStorage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
@@ -50,6 +51,9 @@ public final class ViewportNetwork {
                             if (msg.viewport()) ClientViewport.rewind(msg.token());
                             else ClientStorage.rewind(msg.token());
                         })).add();
+        channel.messageBuilder(QuickMove.class, 15, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(QuickMove::encode).decoder(QuickMove::decode).consumerMainThread((msg, ctx) ->
+                        ViewportSessions.quickMove(ctx.get().getSender(), msg)).add();
     }
 
     public static void request(Access message) {
@@ -172,6 +176,20 @@ public final class ViewportNetwork {
         private void encode(FriendlyByteBuf buf) { buf.writeVarInt(token).writeVarInt(sequence); }
 
         private static PageSeen decode(FriendlyByteBuf buf) { return new PageSeen(buf.readVarInt(), buf.readVarInt()); }
+    }
+
+    public record QuickMove(int token, int sequence, int address, ItemStack source, ServerboundContainerClickPacket click) {
+        public void send() { StorageNetwork.sendToServer(this); }
+
+        private void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(token).writeVarInt(sequence).writeVarInt(address).writeItem(source);
+            click.write(buf);
+        }
+
+        private static QuickMove decode(FriendlyByteBuf buf) {
+            return new QuickMove(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readItem(),
+                    new ServerboundContainerClickPacket(buf));
+        }
     }
 
     private ViewportNetwork() {}

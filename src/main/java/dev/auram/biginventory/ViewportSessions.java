@@ -8,6 +8,7 @@ import dev.auram.biginventory.ViewportNetwork.Index;
 import dev.auram.biginventory.ViewportNetwork.Page;
 import dev.auram.biginventory.ViewportNetwork.PageRequest;
 import dev.auram.biginventory.ViewportNetwork.PageSeen;
+import dev.auram.biginventory.ViewportNetwork.QuickMove;
 import dev.auram.biginventory.ViewportNetwork.Rewind;
 import dev.auram.biginventory.ViewportNetwork.Update;
 import net.minecraft.server.level.ServerPlayer;
@@ -98,6 +99,31 @@ public final class ViewportSessions {
         session.menu.broadcastChanges();
         session.sendIndex(player, false);
         StorageTransfers.playBulkTransferSound(player);
+    }
+
+    static void quickMove(ServerPlayer player, QuickMove request) {
+        if (player == null) return;
+        Session session = SESSIONS.get(player);
+        var click = request.click();
+        if (session == null || session.token != request.token() || session.menu.containerId != click.getContainerId()
+                || click.getClickType() != ClickType.QUICK_MOVE || !valid(player, session.menu)) return;
+
+        int index = click.getSlotNum();
+        if (session.sequence == request.sequence() && session.presented == request.sequence()
+                && index >= 0 && index < session.menu.slots.size()) {
+            Slot slot = session.menu.getSlot(index);
+            int address = ((SlotBinding) slot).bigInventory$binding();
+            ItemStack actual = slot.getItem();
+            ItemStack expected = request.source();
+            if (address >= 0 && address == request.address() && slot.container == player.getInventory()
+                    && !actual.isEmpty() && actual.getItem() == expected.getItem()
+                    && actual.getCount() == expected.getCount() && actual.areShareTagsEqual(expected)) {
+                player.connection.handleContainerClick(click);
+                return;
+            }
+        }
+        // Reconcile the client's predicted source and destination before they can be clicked again.
+        session.menu.broadcastFullState();
     }
 
     static void page(ServerPlayer player, PageRequest request) {
@@ -219,7 +245,7 @@ public final class ViewportSessions {
                 ItemStack stack = address == SlotBinding.INACTIVE ? ItemStack.EMPTY : inventory.getItem(address).copy();
                 stacks.add(stack);
                 // The dedicated snapshot establishes the new baseline for normal vanilla click reconciliation.
-                menu.setRemoteSlot(slots.cells().get(i).index, stack);
+                menu.setRemoteSlot(BackpackViewport.menuIndex(menu, slots.cells().get(i)), stack);
             }
             ItemStack carried = menu.getCarried().copy();
             menu.setRemoteCarried(carried);

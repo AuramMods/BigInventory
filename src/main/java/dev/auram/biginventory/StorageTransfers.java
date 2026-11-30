@@ -55,17 +55,19 @@ public final class StorageTransfers {
     public static int moveFromSlot(Inventory inventory, AbstractContainerMenu menu, Slot slot) {
         ItemStack stored = slot.getItem();
         if (stored.isEmpty()) return 0;
+        int index = BackpackViewport.menuIndex(menu, slot);
+        if (index < 0) return 0;
         int initial = stored.getCount();
         return ((MenuStorageAccess) menu).bigInventory$runStorageExport(inventory, () -> {
             int limit = Backpack.stackLimit(stored);
             if (stored.getCount() <= limit) {
-                menu.quickMoveStack(inventory.player, slot.index);
+                menu.quickMoveStack(inventory.player, index);
                 return initial - slot.getItem().getCount();
             }
             // Let the menu handle its own destination, with just one regular stack in the source slot.
             slot.set(stored.split(limit));
             try {
-                menu.quickMoveStack(inventory.player, slot.index);
+                menu.quickMoveStack(inventory.player, index);
             } finally {
                 ItemStack remainder = slot.getItem();
                 if (remainder.isEmpty() || Backpack.matches(stored, remainder)) {

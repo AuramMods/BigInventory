@@ -12,9 +12,11 @@ import dev.auram.biginventory.ViewportNetwork.Index;
 import dev.auram.biginventory.ViewportNetwork.Page;
 import dev.auram.biginventory.ViewportNetwork.PageRequest;
 import dev.auram.biginventory.ViewportNetwork.PageSeen;
+import dev.auram.biginventory.ViewportNetwork.QuickMove;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -66,6 +68,23 @@ public final class ClientViewport {
         if (!active.interactive()) return true;
         active.lastClick = Util.getMillis();
         return false;
+    }
+
+    @Nullable
+    public static QuickMoveSource quickMoveSource(AbstractContainerMenu menu, int menuId, int index) {
+        View view = active;
+        if (view == null || view.menu != menu || menu.containerId != menuId || !view.interactive()
+                || index < 0 || index >= menu.slots.size()) return null;
+        Slot slot = menu.getSlot(index);
+        int address = ((SlotBinding) slot).bigInventory$binding();
+        if (address < 0 || !slot.hasItem()) return null;
+        return new QuickMoveSource(view.token, view.applied, address, slot.getItem().copy());
+    }
+
+    public record QuickMoveSource(int token, int sequence, int address, ItemStack stack) {
+        public void send(ServerboundContainerClickPacket click) {
+            new QuickMove(token, sequence, address, stack, click).send();
+        }
     }
 
     static boolean sortAt(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
