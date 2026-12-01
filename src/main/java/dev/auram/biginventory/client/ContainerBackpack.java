@@ -20,6 +20,7 @@ import net.minecraftforge.client.event.ContainerScreenEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
@@ -37,7 +38,8 @@ public final class ContainerBackpack {
         if (event.getScreen() != Minecraft.getInstance().screen
                 || !(event.getScreen() instanceof AbstractContainerScreen<?> screen)
                 || screen instanceof BackpackScreen || screen instanceof BackpackChestScreen
-                || screen instanceof CreativeModeInventoryScreen) return;
+                || screen instanceof CreativeModeInventoryScreen
+                || (ModList.get().isLoaded("curios") && CuriosInventory.hasOwnBackpack(screen))) return;
         String query = active != null && active.screen() == screen ? active.grid().search().getValue() : "";
         if (active != null) close(true);
         pending = new PendingPanel(screen, query);

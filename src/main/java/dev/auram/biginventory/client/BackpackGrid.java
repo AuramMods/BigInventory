@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 
 import java.util.List;
 
-interface BackpackGrid {
+public interface BackpackGrid {
     StorageSearchBox search();
     AutoSortButton autoSort();
 

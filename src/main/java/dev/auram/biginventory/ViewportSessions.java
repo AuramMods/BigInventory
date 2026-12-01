@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -53,7 +54,7 @@ public final class ViewportSessions {
         if (previous != null) close(player, previous);
         Backpack storage = Backpack.of(player.getInventory());
         if (request.autoSort()) storage.sort();
-        else if (menu == player.inventoryMenu) storage.removeLeadingVacancies();
+        else if (menu instanceof InventoryMenu) storage.removeLeadingVacancies();
         if (creative && menu.getCarried().isEmpty() && !cursor.isEmpty()
                 && cursor.getCount() <= Backpack.stackLimit(cursor) && cursor.isItemEnabled(player.level().enabledFeatures())) {
             menu.setCarried(cursor);

@@ -32,6 +32,7 @@ import net.minecraftforge.common.ToolActions;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
@@ -53,7 +54,8 @@ public final class ClientEvents {
         var screen = event.getNewScreen();
         if (player == null || screen == null || player.isSpectator()) return;
         if (screen.getClass() == InventoryScreen.class) {
-            event.setNewScreen(new BackpackScreen(player));
+            if (ModList.get().isLoaded("curios") && CuriosInventory.open(player)) event.setCanceled(true);
+            else event.setNewScreen(new BackpackScreen(player));
         } else if (screen.getClass() == CreativeModeInventoryScreen.class) {
             event.setNewScreen(new BackpackCreativeScreen(player, player.connection.enabledFeatures(),
                     Minecraft.getInstance().options.operatorItemsTab().get()));
