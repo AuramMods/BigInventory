@@ -36,7 +36,7 @@ final class StorageGrid implements BackpackGrid {
     private final ClientStorage.View view;
     private final Font font;
     private final StorageSearchBox search;
-    private final AutoSortButton autoSort;
+    private final BackpackSettings settings;
     private List<Entry> filtered = List.of();
     private StorageSearchQuery query;
     private int displayedChange = -1;
@@ -56,7 +56,7 @@ final class StorageGrid implements BackpackGrid {
         this.view = view;
         this.font = font;
         search = new StorageSearchBox(font);
-        search.setWidth(WIDTH - AutoSortButton.WIDTH - AutoSortButton.GAP);
+        search.setWidth(WIDTH - BackpackSettings.WIDTH - BackpackSettings.GAP);
         search.setMaxLength(96);
         search.setValue(priorSearch);
         search.setResponder(text -> {
@@ -69,7 +69,7 @@ final class StorageGrid implements BackpackGrid {
             scrollPosition = 0;
         });
         query = StorageSearchQuery.parse(priorSearch);
-        autoSort = new AutoSortButton(enabled -> {
+        settings = new BackpackSettings(font, enabled -> {
             view.setAutoSort(enabled);
             if (enabled) {
                 stopSweep();
@@ -85,7 +85,7 @@ final class StorageGrid implements BackpackGrid {
     public StorageSearchBox search() { return search; }
 
     @Override
-    public AutoSortButton autoSort() { return autoSort; }
+    public BackpackSettings settings() { return settings; }
 
     void rewind() {
         stopSweep();
@@ -152,6 +152,7 @@ final class StorageGrid implements BackpackGrid {
 
     @Override
     public void tooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (BackpackSettings.covers(Minecraft.getInstance().screen, mouseX, mouseY)) return;
         if (!view.renderedCarried().isEmpty()) return;
         Entry entry = entryAt(indexUnderMouse(mouseX, mouseY));
         if (entry == null) return;

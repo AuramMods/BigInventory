@@ -33,7 +33,7 @@ final class RealStorageGrid implements BackpackGrid {
     private final ClientViewport.View view;
     private final Font font;
     private final StorageSearchBox search;
-    private final AutoSortButton autoSort;
+    private final BackpackSettings settings;
     private StorageSearchQuery query;
     private List<Integer> matches = List.of();
     private int contentVersion = -1;
@@ -56,7 +56,7 @@ final class RealStorageGrid implements BackpackGrid {
         this.view = view;
         this.font = font;
         search = new StorageSearchBox(font);
-        search.setWidth(WIDTH - AutoSortButton.WIDTH - AutoSortButton.GAP);
+        search.setWidth(WIDTH - BackpackSettings.WIDTH - BackpackSettings.GAP);
         search.setMaxLength(96);
         search.setValue(priorSearch);
         query = StorageSearchQuery.parse(priorSearch);
@@ -67,7 +67,7 @@ final class RealStorageGrid implements BackpackGrid {
             explicitChange = true;
             scrollChange = false;
         });
-        autoSort = new AutoSortButton(enabled -> {
+        settings = new BackpackSettings(font, enabled -> {
             view.setAutoSort(enabled);
             if (enabled) {
                 target = 0;
@@ -84,7 +84,7 @@ final class RealStorageGrid implements BackpackGrid {
     }
 
     @Override
-    public AutoSortButton autoSort() { return autoSort; }
+    public BackpackSettings settings() { return settings; }
 
     @Override
     public void close() {

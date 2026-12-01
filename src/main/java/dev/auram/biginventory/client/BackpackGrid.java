@@ -8,21 +8,20 @@ import java.util.List;
 
 public interface BackpackGrid {
     StorageSearchBox search();
-    AutoSortButton autoSort();
+    BackpackSettings settings();
 
     default List<AbstractWidget> widgets() {
-        return List.of(search(), autoSort());
+        return List.of(search(), settings());
     }
 
     default boolean ownsFocus(GuiEventListener focused) {
-        return focused == search() || focused == autoSort();
+        return focused == search() || focused == settings();
     }
 
     default void searchBounds(int x, int y, boolean visible) {
         search().setPosition(x, y);
         search().visible = visible;
-        autoSort().setPosition(x + StorageGrid.WIDTH - AutoSortButton.WIDTH, y);
-        autoSort().visible = visible;
+        settings().bounds(x + StorageGrid.WIDTH - BackpackSettings.WIDTH, y, visible);
     }
 
     void bounds(int x, int y, int left, int top, int rows, boolean visible, int searchGap);

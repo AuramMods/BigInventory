@@ -1,8 +1,11 @@
 {
   "biginventory.search": "Search",
   "biginventory.hud.free_capacity": "%s Free",
-  "biginventory.auto_sort.on": "Auto-sort on",
-  "biginventory.auto_sort.off": "Auto-sort off",
+  "biginventory.settings": "Backpack settings",
+  "biginventory.settings.auto_sort": "Auto Sort",
+  "biginventory.settings.prioritize_hotbar": "Prioritize Hotbar",
+  "biginventory.settings.checked": "%s, checked",
+  "biginventory.settings.unchecked": "%s, unchecked",
   "biginventory.stack_count": "Stack count: %s",
   "biginventory.stored": "Stored: %s",
   "book.biginventory.big_inventory.name": "Big Inventory Book",

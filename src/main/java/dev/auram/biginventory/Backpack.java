@@ -30,6 +30,8 @@ public final class Backpack {
     private final Inventory inventory;
     private final NonNullList<ItemStack> overflow;
     private StorageNetwork.Hud predictionRules;
+    private boolean prioritizeHotbar = true;
+    private boolean pickingUpForStorage;
 
     public Backpack(Inventory inventory, NonNullList<ItemStack> overflow) {
         this.inventory = inventory;
@@ -181,6 +183,25 @@ public final class Backpack {
         predictionRules = rules;
     }
 
+    void setPrioritizeHotbar(boolean prioritizeHotbar) {
+        this.prioritizeHotbar = prioritizeHotbar;
+    }
+
+    void copyPickupPreference(Backpack original) {
+        prioritizeHotbar = original.prioritizeHotbar;
+    }
+
+    public boolean pickUp(ItemStack stack) {
+        boolean previous = pickingUpForStorage;
+        pickingUpForStorage = !prioritizeHotbar;
+        try {
+            // Keep the pickup on Inventory.add so other inventory hooks still see it.
+            return inventory.add(stack);
+        } finally {
+            pickingUpForStorage = previous;
+        }
+    }
+
     /** Inserts into a specific slot while leaving the mutable input as the remainder. */
     public int insertAt(int slot, ItemStack input, int requested) {
         if (input.isEmpty() || requested <= 0) return 0;
@@ -283,6 +304,12 @@ public final class Backpack {
         int initial = input.getCount();
         if (slot != -1) {
             if (slot >= 0 && slot < inventory.getContainerSize()) insertAt(slot, input, initial);
+            return initial - input.getCount();
+        }
+
+        if (pickingUpForStorage) {
+            insertMatchingHotbar(input);
+            insert(input, input.getCount());
             return initial - input.getCount();
         }
 

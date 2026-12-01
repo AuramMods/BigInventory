@@ -16,7 +16,7 @@
     {
       "type": "patchouli:text",
       "title": "Picking Up Items",
-      "text": "If a matching item is already in your backpack and you have none in your hotbar, pickups go to the backpack first. Otherwise, pickups merge into matching hotbar or offhand stacks, then use open hotbar slots before the backpack. Anything that cannot fit stays on the ground."
+      "text": "Prioritize Hotbar is checked by default. New pickups use empty hotbar slots first. Pickups already in the backpack go there first if there is no matching hotbar stack.$(br2)Open the gear beside Search and uncheck Prioritize Hotbar to send pickups to the backpack after topping up matching hotbar or offhand stacks. Anything that cannot fit stays on the ground."
     },
     {
       "type": "patchouli:text",

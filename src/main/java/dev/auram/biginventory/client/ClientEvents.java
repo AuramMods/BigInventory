@@ -65,6 +65,11 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void loggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        InventoryPreferences.syncPickupPreference();
+    }
+
+    @SubscribeEvent
     public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
         CAPACITY_FADE.reset();
         sweepingScreen = null;
@@ -82,12 +87,14 @@ public final class ClientEvents {
     public static void sortBackpack(ScreenEvent.MouseButtonPressed.Pre event) {
         if (event.getButton() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE
                 && event.getScreen() instanceof AbstractContainerScreen<?> screen
+                && !BackpackSettings.covers(screen, event.getMouseX(), event.getMouseY())
                 && ContainerWindows.allowsBackpackInput(screen, event.getMouseX(), event.getMouseY())
                 && ClientViewport.sortAt(screen, event.getMouseX(), event.getMouseY())) event.setCanceled(true);
     }
 
     public static boolean bulkMoveAt(Screen screen, double x, double y) {
-        if (!(screen instanceof AbstractContainerScreen<?> container) || !ContainerWindows.allowsBackpackInput(screen, x, y)) {
+        if (!(screen instanceof AbstractContainerScreen<?> container) || !ContainerWindows.allowsBackpackInput(screen, x, y)
+                || BackpackSettings.covers(screen, x, y)) {
             return false;
         }
         StorageGrid grid = ClientStorage.grid(screen);

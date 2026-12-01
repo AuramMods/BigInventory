@@ -177,6 +177,7 @@ public final class ContainerBackpack {
         } finally {
             graphics.pose().popPose();
         }
+        if (screen instanceof ContainerWindows) BackpackSettings.drawMenu(screen, graphics, mouseX, mouseY);
     }
 
     @SubscribeEvent

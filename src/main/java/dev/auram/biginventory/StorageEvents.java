@@ -42,7 +42,10 @@ final class StorageEvents {
 
     @SubscribeEvent
     public void cloned(PlayerEvent.Clone event) {
-        if (event.getEntity() instanceof ServerPlayer player) clear(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            Backpack.of(player.getInventory()).copyPickupPreference(Backpack.of(event.getOriginal().getInventory()));
+            clear(player);
+        }
     }
 
     private void clear(ServerPlayer player) {

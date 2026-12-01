@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class StorageNetwork {
-    private static final String VERSION = "12";
+    private static final String VERSION = "13";
     private static final int PAGE_SIZE = 24;
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(BigInventory.MOD_ID, "storage"), () -> VERSION, VERSION::equals, VERSION::equals);
@@ -42,6 +42,11 @@ public final class StorageNetwork {
                 .encoder(ViewAck::encode).decoder(ViewAck::decode).consumerMainThread((msg, ctx) ->
                         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientStorage.ack(msg))).add();
         ViewportNetwork.register(CHANNEL);
+        CHANNEL.messageBuilder(PickupPreference.class, 16, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(PickupPreference::encode).decoder(PickupPreference::decode).consumerMainThread((msg, ctx) -> {
+                    ServerPlayer player = ctx.get().getSender();
+                    if (player != null) Backpack.of(player.getInventory()).setPrioritizeHotbar(msg.prioritizeHotbar());
+                }).add();
     }
 
     public static void request(ViewRequest request) { CHANNEL.sendToServer(request); }
@@ -54,6 +59,12 @@ public final class StorageNetwork {
 
     static void send(ServerPlayer player, Object message) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
+    }
+
+    public record PickupPreference(boolean prioritizeHotbar) {
+        public void send() { sendToServer(this); }
+        private void encode(FriendlyByteBuf buf) { buf.writeBoolean(prioritizeHotbar); }
+        private static PickupPreference decode(FriendlyByteBuf buf) { return new PickupPreference(buf.readBoolean()); }
     }
 
     public record Hud(long used, long capacity, int slot, long heldCount, int footprintFactor, boolean endant) {

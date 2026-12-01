@@ -12,13 +12,13 @@ Shift-click a backpack slot to move up to one regular stack to the hotbar or the
 
 With Quark's chest controls enabled, the backpack buttons sit beside the player grid. Insert compacts and sorts the remaining backpack items so the next pass starts at the top. Extract can fill rows beyond the visible grid within your weight limit.
 
-The backpack exposes another row as soon as the last row holds an item. Scroll down to reach it. Middle-click a backpack slot with an empty cursor to combine matching stacks and sort the whole backpack. Use the sort icon beside Search to do this automatically when opening or closing storage. The slashed icon indicates auto-sort is off, which is the default.
+The backpack exposes another row as soon as the last row holds an item. Scroll down to reach it. Middle-click a backpack slot with an empty cursor to combine matching stacks and sort the whole backpack. The gear beside Search opens Backpack Settings. Check Auto Sort to sort when opening or closing storage. It starts unchecked.
 
 At GUI scales with room, the survival inventory shows up to six backpack rows and vanilla chests show up to five.
 
 The Creative inventory tab also uses real backpack slots. Some modded menus with custom player slots show grouped entries instead.
 
-The white ring beside the hotbar fills as you use storage. Sneak to see how much capacity is free. The count on the other side follows your selected non-tool item across storage and the hotbar. Using up a stack or breaking a tool can refill its empty hotbar slot from storage.
+The white ring beside the hotbar fills as you use storage. Sneak to see how much capacity is free. The count on the other side follows your selected non-tool item across storage and the hotbar. Using up a stack or breaking a tool can refill its empty hotbar slot from storage. Prioritize Hotbar is checked by default. Uncheck it in Backpack Settings to send new ground pickups to storage while still topping up matching stacks in your hotbar or offhand.
 
 Server-side capacity defaults to 500. With the default footprint factor of 32, a cobblestone takes one unit, an empty bucket takes two, and a normally unstackable tool takes 32. If equipment changes put you over capacity, you keep your items and can withdraw them. Deposits resume when there is room. Movement slows by half and Mining Fatigue I applies while overloaded.
 

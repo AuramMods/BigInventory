@@ -16,7 +16,7 @@
     {
       "type": "patchouli:text",
       "title": "Sort the Backpack",
-      "text": "Middle-click a backpack slot with an empty cursor to combine matching stacks across the whole backpack. Use the sort icon at the end of the search box to do this automatically when opening or closing storage. The slash shows that auto-sort is off."
+      "text": "Middle-click a backpack slot with an empty cursor to combine matching stacks across the whole backpack. Open the gear beside Search and check Auto Sort to do this automatically when opening or closing storage."
     },
     {
       "type": "patchouli:text",
