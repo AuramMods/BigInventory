@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ContainerScreenEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -221,19 +220,26 @@ public final class BackpackSettings extends AbstractButton {
         }
     }
 
-    @SubscribeEvent
-    public static void drawMenu(ContainerScreenEvent.Render.Foreground event) {
-        var screen = event.getContainerScreen();
-        if (!(screen instanceof ContainerWindows)) drawMenu(screen, event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void drawMenu(ScreenEvent.Render.Post event) {
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen) || screen instanceof ContainerWindows) return;
+        drawMenu(screen, event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), 0, 0, 400);
     }
 
-    static void drawMenu(AbstractContainerScreen<?> screen, GuiGraphics graphics, int mouseX, int mouseY) {
+    static void drawMenuBehindWindows(AbstractContainerScreen<?> screen, GuiGraphics graphics, int mouseX, int mouseY) {
+        drawMenu(screen, graphics, mouseX, mouseY, -screen.getGuiLeft(), -screen.getGuiTop(), 0);
+    }
+
+    private static void drawMenu(Screen screen, GuiGraphics graphics, int mouseX, int mouseY, int xOffset, int yOffset, int z) {
         BackpackSettings settings = find(screen);
         if (settings == null || !settings.open) return;
+        // Finish queued item draws before the dropdown's immediate texture blits.
+        graphics.flush();
         graphics.pose().pushPose();
         try {
-            graphics.pose().translate(-screen.getGuiLeft(), -screen.getGuiTop(), screen instanceof ContainerWindows ? 0 : 250);
+            graphics.pose().translate(xOffset, yOffset, z);
             settings.renderMenu(graphics, mouseX, mouseY);
+            graphics.flush();
         } finally {
             graphics.pose().popPose();
         }
