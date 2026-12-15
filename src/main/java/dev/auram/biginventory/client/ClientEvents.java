@@ -177,13 +177,15 @@ public final class ClientEvents {
         int storageColor = status.used() > status.capacity() ? 0xffff5555 : 0xffffffff;
         GuiGraphics graphics = event.getGuiGraphics();
         if (fill > 0) {
-            for (RingPixel pixel : RING_PIXELS) {
-                if (pixel.turn() < fill) {
-                    int px = x + pixel.x();
-                    int py = y + pixel.y();
-                    graphics.fill(px, py, px + 1, py + 1, storageColor);
+            graphics.drawManaged(() -> {
+                for (RingPixel pixel : RING_PIXELS) {
+                    if (pixel.turn() < fill) {
+                        int px = x + pixel.x();
+                        int py = y + pixel.y();
+                        graphics.fill(px, py, px + 1, py + 1, storageColor);
+                    }
                 }
-            }
+            });
         }
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0);
